@@ -1,0 +1,504 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - E-Commerce Store{% endblock %}
+
+{% block content %}
+<style>
+.product-detail-container {
+    padding: 40px 0;
+}
+
+.breadcrumb {
+    background: transparent;
+    padding: 0;
+    margin-bottom: 30px;
+}
+
+.breadcrumb-item {
+    font-size: 0.9rem;
+}
+
+.product-image-section {
+    position: relative;
+}
+
+.main-image-container {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.main-image-container::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+    animation: shimmer 3s infinite;
+}
+
+@keyframes shimmer {
+    0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+    100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+}
+
+.main-image {
+    width: 100%;
+    height: 500px;
+    object-fit: cover;
+    border-radius: 15px;
+}
+
+.product-badge {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    background: #dc3545;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 25px;
+    font-weight: 600;
+    z-index: 1;
+}
+
+.thumbnail-container {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 10px 0;
+}
+
+.thumbnail {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.thumbnail:hover,
+.thumbnail.active {
+    border-color: #667eea;
+    transform: scale(1.1);
+}
+
+.product-info-section {
+    padding-left: 40px;
+}
+
+.product-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 20px;
+    line-height: 1.2;
+}
+
+.product-category {
+    display: inline-block;
+    background: #f8f9fa;
+    color: #667eea;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 20px;
+}
+
+.price-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+}
+
+.price-section::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(-20px, -20px) rotate(180deg); }
+}
+
+.current-price {
+    font-size: 3rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.original-price {
+    font-size: 1.5rem;
+    opacity: 0.8;
+    text-decoration: line-through;
+    margin-bottom: 10px;
+}
+
+.discount-badge {
+    background: #28a745;
+    color: white;
+    padding: 5px 12px;
+    border-radius: 15px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.product-description {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: #6c757d;
+    margin-bottom: 30px;
+}
+
+.stock-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 30px;
+    font-size: 1rem;
+}
+
+.stock-available {
+    color: #28a745;
+    font-weight: 600;
+}
+
+.stock-low {
+    color: #ffc107;
+    font-weight: 600;
+}
+
+.stock-out {
+    color: #dc3545;
+    font-weight: 600;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.btn-add-to-cart {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 18px 40px;
+    border-radius: 30px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    flex: 1;
+}
+
+.btn-add-to-cart:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 30px rgba(102, 126, 234, 0.3);
+    color: white;
+}
+
+.btn-wishlist {
+    background: white;
+    color: #667eea;
+    border: 2px solid #667eea;
+    padding: 18px 30px;
+    border-radius: 30px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-wishlist:hover {
+    background: #667eea;
+    color: white;
+    transform: translateY(-3px);
+}
+
+.product-features {
+    background: #f8f9fa;
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 30px;
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.feature-icon {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.reviews-section {
+    margin-top: 50px;
+}
+
+.section-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 30px;
+    color: #1a1a1a;
+}
+
+.review-card {
+    background: white;
+    border: 1px solid #e9ecef;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+}
+
+.review-card:hover {
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.reviewer-name {
+    font-weight: 600;
+    color: #1a1a1a;
+}
+
+.review-rating {
+    color: #ffc107;
+}
+
+.review-date {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.review-comment {
+    color: #6c757d;
+    line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+    .product-info-section {
+        padding-left: 0;
+        margin-top: 30px;
+    }
+    
+    .product-title {
+        font-size: 2rem;
+    }
+    
+    .current-price {
+        font-size: 2.5rem;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+    }
+    
+    .main-image {
+        height: 300px;
+    }
+}
+</style>
+
+<div class="container product-detail-container">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'product_list' %}">Products</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'product_list_by_category' product.category.slug %}">{{ product.category.name }}</a></li>
+            <li class="breadcrumb-item active">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Product Images -->
+        <div class="col-md-6 product-image-section">
+            <div class="main-image-container">
+                {% if product.discount_price %}
+                <span class="product-badge">-{{ product.get_discount_percentage }}%</span>
+                {% endif %}
+                <div class="main-image d-flex align-items-center justify-content-center">
+                    <img src="https://picsum.photos/seed/{{ product.slug }}/600/500" 
+                         alt="{{ product.name }}" 
+                         class="main-image">
+                </div>
+            </div>
+            
+            <!-- Thumbnails -->
+            <div class="thumbnail-container">
+                <div class="thumbnail active">
+                    <img src="https://picsum.photos/seed/{{ product.slug }}-thumb1/80/80" 
+                         alt="{{ product.name }}" 
+                         class="thumbnail">
+                </div>
+                <div class="thumbnail">
+                    <img src="https://picsum.photos/seed/{{ product.slug }}-thumb2/80/80" 
+                         alt="{{ product.name }}" 
+                         class="thumbnail">
+                </div>
+                <div class="thumbnail">
+                    <img src="https://picsum.photos/seed/{{ product.slug }}-thumb3/80/80" 
+                         alt="{{ product.name }}" 
+                         class="thumbnail">
+                </div>
+                <div class="thumbnail">
+                    <img src="https://picsum.photos/seed/{{ product.slug }}-thumb4/80/80" 
+                         alt="{{ product.name }}" 
+                         class="thumbnail">
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Details -->
+        <div class="col-md-6 product-info-section">
+            <div class="product-category">
+                <i class="fas fa-tag me-2"></i>{{ product.category.name }}
+            </div>
+            
+            <h1 class="product-title">{{ product.name }}</h1>
+            
+            <!-- Price Section -->
+            <div class="price-section">
+                {% if product.discount_price %}
+                <div class="current-price">₹{{ product.discount_price }}</div>
+                <div class="original-price">₹{{ product.price }}</div>
+                <div class="discount-badge">Save ₹{{ product.price|add:"-"|add:product.discount_price }}</div>
+                {% else %}
+                <div class="current-price">₹{{ product.price }}</div>
+                {% endif %}
+            </div>
+            
+            <!-- Stock Information -->
+            <div class="stock-info">
+                {% if product.stock > 10 %}
+                <i class="fas fa-check-circle stock-available"></i>
+                <span class="stock-available">In Stock ({{ product.stock }} available)</span>
+                {% elif product.stock > 0 %}
+                <i class="fas fa-exclamation-triangle stock-low"></i>
+                <span class="stock-low">Only {{ product.stock }} left!</span>
+                {% else %}
+                <i class="fas fa-times-circle stock-out"></i>
+                <span class="stock-out">Out of Stock</span>
+                {% endif %}
+            </div>
+            
+            <!-- Description -->
+            <div class="product-description">
+                {{ product.description }}
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="btn btn-add-to-cart" {% if not product.available or product.stock == 0 %}disabled{% endif %}>
+                    <i class="fas fa-shopping-cart me-2"></i>
+                    {% if product.available and product.stock > 0 %}
+                    Add to Cart
+                    {% else %}
+                    Out of Stock
+                    {% endif %}
+                </button>
+                <button class="btn btn-wishlist">
+                    <i class="fas fa-heart"></i>
+                </button>
+            </div>
+            
+            <!-- Product Features -->
+            <div class="product-features">
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-shipping-fast"></i>
+                    </div>
+                    <div>
+                        <strong>Free Shipping</strong><br>
+                        <small>On orders over $50</small>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div>
+                        <strong>1 Year Warranty</strong><br>
+                        <small>Full coverage included</small>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-undo"></i>
+                    </div>
+                    <div>
+                        <strong>30-Day Returns</strong><br>
+                        <small>Hassle-free returns</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Reviews Section -->
+    <div class="reviews-section">
+        <h2 class="section-title">Customer Reviews</h2>
+        
+        {% if product.reviews.all %}
+        {% for review in product.reviews.all %}
+        <div class="review-card">
+            <div class="review-header">
+                <div>
+                    <div class="reviewer-name">{{ review.user.get_full_name|default:review.user.username }}</div>
+                    <div class="review-rating">
+                        {% for i in "12345" %}
+                        {% if forloop.counter <= review.rating %}
+                        <i class="fas fa-star"></i>
+                        {% else %}
+                        <i class="far fa-star"></i>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="review-date">{{ review.created|date:"M d, Y" }}</div>
+            </div>
+            <div class="review-comment">{{ review.comment }}</div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="text-center text-muted py-5">
+            <i class="fas fa-star fa-3x mb-3"></i>
+            <h4>No reviews yet</h4>
+            <p>Be the first to review this product!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
